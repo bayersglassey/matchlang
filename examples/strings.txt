@@ -1,0 +1,16 @@
+
+
+reverse(Xa) -> areverse(X)
+reverse(Xb) -> breverse(X)
+reverse(Xc) -> creverse(X)
+reverse() ->
+
+
+double(Xa) -> double(X)aa
+double(Xb) -> double(X)bb
+double(Xc) -> double(X)cc
+double() ->
+
+
+# Outputs: aaccbbaacc
+main() -> double(reverse(cabca))

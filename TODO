@@ -1,4 +1,33 @@
 
 
-Implement our own regex matching thing which makes sure parens are balanced.
+For BalancedExpr, we shouldn't use different "node types".
+Rather, the current kind='' should be the only "node type".
+That is, a balanced expression is supposed to be equivalent
+to a string; just for efficiency, we store a series of strings
+or parenthesized expressions.
+Certainly we shouldn't include variables as a "node type".
 
+So, something more like:
+
+    class BalancedExpr(NamedTuple):
+        text: str
+
+        # The keys are all offsets within self.text of '(', '{', '['
+        children: Dict[int, 'BalancedExpr']
+
+Oooooh. Now we're talking.
+So e.g. 'x(y(1, 2), z(3, 4))' compiles to:
+
+    BalancedExpr('x(', {
+        1: BalancedExpr('y(, z(', {
+            1: BalancedExpr('1, 2', {}),
+            5: BalancedExpr('3, 4', {}),
+        }),
+    })
+
+Make sense?
+And now, the idea behind matching is:
+
+    def fullmatch(self, other):
+        return self.text == other.text and all(
+            fullmatch(x, y) for x, y in zip(self.values(), other.values()))

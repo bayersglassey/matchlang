@@ -1,0 +1,47 @@
+
+#####################################
+# BINARY NUMBERS
+
+(X0 + Y0) -> (X + Y)0
+(X0 + Y1) -> (X + Y)1
+(X1 + Y0) -> (X + Y)1
+(X1 + Y1) -> ((X + 1) + Y)0
+(X + ) -> X
+( + X) -> X
+
+
+#####################################
+# LISTS & PAIRS
+
+# TODO: just have "list -> pair"?..
+
+# TODO: implement nicer list syntax?.. "[] -> nil" etc?..
+# ...but that would only work if the parser can handle nested [...].
+
+(pair(A, B) == pair(C, D)) -> ((A == C) and (B == D))
+
+(nil == nil) -> true
+(nil == list(X)) -> false
+(list(X) == nil) -> false
+(list(A, B) == list(C, D)) -> ((A == C) and (B == D))
+
+sum(pair(X, Y)) -> (X + Y)
+sum(list(X, Y)) -> (X + sum(Y))
+sum(nil) -> 0
+
+zip(list(A, B), list(C, D)) -> list(pair(A, C), zip(B, D))
+zip(X, nil) -> X
+zip(nil, X) -> X
+
+map(F, list(X, Y)) -> list(F(X), map(F, Y))
+map(F, nil) -> nil
+
+
+#####################################
+# TESTS
+
+# add 6 + 3 + 10, i.e. 19, i.e. 10011
+lists_test1() -> sum(list(0110, list(11, list(1010, nil), nil, nil)))
+
+# should result in list(111, list(1001, nil))
+lists_test2() -> map(sum, zip(list(11, list(100, nil)), list(100, list(101, nil))))

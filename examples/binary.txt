@@ -31,4 +31,4 @@ hex(Xf) -> hex(X)1111
 hex() ->
 
 # 25 + 11, i.e. 36, i.e. 100100 in binary
-main() -> (hex(19) + hex(b))
+binary_test() -> (hex(19) + hex(b))

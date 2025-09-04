@@ -13,4 +13,4 @@ double() ->
 
 
 # Outputs: aaccbbaacc
-main() -> double(reverse(cabca))
+strings_test() -> double(reverse(cabca))

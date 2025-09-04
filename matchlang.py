@@ -23,7 +23,11 @@ def parse(lines):
         for letter in string.ascii_uppercase:
             pat = pat.replace(letter, f'(?P<{letter}>[^()]*)')
             result = result.replace(letter, f'\\g<{letter}>')
-        rules.append((re.compile(pat), result))
+        try:
+            rules.append((re.compile(pat), result))
+        except Exception as ex:
+            print(f"Error parsing line {i}: {line}")
+            raise
     return rules
 
 

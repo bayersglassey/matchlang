@@ -1,0 +1,34 @@
+
+# binary addition
+(X0 + Y0) -> (X + Y)0
+(X0 + Y1) -> (X + Y)1
+(X1 + Y0) -> (X + Y)1
+
+# carry the 1
+(X1 + Y1) -> ((X + 1) + Y)0
+
+# make sure the algorithm terminates
+(X + ) -> X
+( + X) -> X
+
+# Convert hexadecimal to binary
+hex(X0) -> hex(X)0000
+hex(X1) -> hex(X)0001
+hex(X2) -> hex(X)0010
+hex(X3) -> hex(X)0011
+hex(X4) -> hex(X)0100
+hex(X5) -> hex(X)0101
+hex(X6) -> hex(X)0110
+hex(X7) -> hex(X)0111
+hex(X8) -> hex(X)1000
+hex(X9) -> hex(X)1001
+hex(Xa) -> hex(X)1010
+hex(Xb) -> hex(X)1011
+hex(Xc) -> hex(X)1100
+hex(Xd) -> hex(X)1101
+hex(Xe) -> hex(X)1110
+hex(Xf) -> hex(X)1111
+hex() ->
+
+# 25 + 11, i.e. 36, i.e. 100100 in binary
+main() -> (hex(19) + hex(b))

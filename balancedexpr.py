@@ -1,6 +1,6 @@
 import re
 from string import ascii_uppercase
-from typing import NamedTuple, List, Dict, Union, Literal, Optional
+from typing import List, Dict, Union, Literal, Optional
 
 
 OPENERS = '({['
@@ -9,11 +9,17 @@ _ESCAPED = re.escape(OPENERS) + re.escape(CLOSERS)
 TOKEN_REGEX = re.compile(fr'[{_ESCAPED}]|.[^{_ESCAPED}]*')
 
 
-class BalancedExpr(NamedTuple):
-    text: str
+class BalancedExpr:
 
-    # The keys are all offsets within self.text of '(', '{', '['
-    children: Dict[int, 'BalancedExpr']
+    def __init__(self, text: str, children: Dict[int, 'BalancedExpr']):
+        self.text = text
+
+        pattern = re.escape(text)
+        for ascii_uppercase # TODO
+        self.regex = re.compile(pattern)
+
+        # The keys are all offsets within self.text of '(', '{', '['
+        self.children = children
 
     def __str__(self):
         s = ''
@@ -27,6 +33,11 @@ class BalancedExpr(NamedTuple):
                 s += c
         return s
 
+    def search(self, other: 'BalancedExpr'):
+        """Search for self in other. Self may contain variables."""
+        self_regex = re.compile()
+        for i, c in enumerate(other.text):
+
 
 class ParseError(Exception):
     pass
@@ -35,14 +46,14 @@ class ParseError(Exception):
 def parse(input_text: str, *, debug=False) -> BalancedExpr:
     """
 
-        >>> expr = parse('add(add(1, 2), add(3, 4))', debug=True)
-        TOKEN: 'add'
+        >>> expr = parse('x(y(1, 2), z(3, 4))', debug=True)
+        TOKEN: 'x'
         TOKEN: '('
-        TOKEN: 'add'
+        TOKEN: 'y'
         TOKEN: '('
         TOKEN: '1, 2'
         TOKEN: ')'
-        TOKEN: ', add'
+        TOKEN: ', z'
         TOKEN: '('
         TOKEN: '3, 4'
         TOKEN: ')'

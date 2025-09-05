@@ -31,3 +31,5 @@ And now, the idea behind matching is:
     def fullmatch(self, other):
         return self.text == other.text and all(
             fullmatch(x, y) for x, y in zip(self.values(), other.values()))
+
+Annnnnd now how do we do a find-and-replace thing, is the question!

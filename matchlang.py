@@ -91,6 +91,8 @@ def main():
             show_debug = 'regex'
         elif arg == '-s':
             initial_state = next(args)
+        elif arg == '-c':
+            files.append(('<text>', next(args).splitlines()))
         elif arg == '-i':
             interactive = True
         elif arg == '-':
@@ -111,6 +113,7 @@ def main():
                 " -p         Parse & print rules, then exit",
                 " -P         Parse & print rules (as raw regexes), then exit",
                 " -s  STATE  Set initial state",
+                " -c  PROG   A program's text, as opposed to a filename",
                 " -i         Interactive mode, i.e. REPL",
                 " -d         Debug mode (shows state changes when rules are applied)",
                 " -h|--help  Print this message, then exit",

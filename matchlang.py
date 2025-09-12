@@ -14,7 +14,6 @@ def parse(lines):
         match = RULE_REGEX.fullmatch(line)
         if not match: raise Exception(f"Syntax error on line {i}: {line}")
         pat, result = match.groups()
-        if '(' not in pat: raise Exception(f"Pattern without parentheses on line {i}: {line}")
         if pat.count('(') != pat.count(')') or result.count('(') != result.count(')'):
             raise Exception(f"Unbalanced parentheses on line {i}: {line}")
         pat = pat.strip()
@@ -49,6 +48,7 @@ def run(rules, state='main()', debug=False):
 def main():
     debug = False
     parse_only = False
+    interative = False
     initial_state = 'main()'
     args = iter(sys.argv[1:])
     for arg in args:
@@ -56,7 +56,7 @@ def main():
             debug = True
         elif arg == '-P':
             parse_only = True
-        elif arg == '-i':
+        elif arg == '-s':
             initial_state = next(args)
         else:
             if arg not in ('-h', '--help'):
@@ -65,8 +65,8 @@ def main():
                 "Pass a program on stdin.",
                 "Options:",
                 " -P         Parse & print rules, then exit",
-                " -i  STATE  Set initial state",
-                " -d         Debug mode",
+                " -s  STATE  Set initial state",
+                " -d         Debug mode (shows intermediate state changes)",
                 " -h|--help  Print this message, then exit",
             )))
             return

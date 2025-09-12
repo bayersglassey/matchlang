@@ -3,30 +3,60 @@ import sys
 import string
 
 
+VAR_DECL_REGEX = re.compile(r'([A-Z]):(.*)')
 RULE_REGEX = re.compile(r'(.*)->(.*)')
 
 
-def parse(lines):
+# We can't use 'P' as a variable, because named groups use (?P<name>...)
+# syntax, and if we expand that 'P' as if it were variable, we'd end up
+# with broken regexes...
+BAD_VAR = 'P'
+VARS = string.ascii_uppercase.replace(BAD_VAR, '')
+
+
+class ParseError(Exception):
+    pass
+
+
+def parse(lines, filename, show_debug=None):
     rules = []
+    var_pats = {}
+    default_var_pat = r'[^()]*'
     for i, line in enumerate(lines, 1):
-        line = line.strip()
-        if not line or line.startswith('#'): continue
-        match = RULE_REGEX.fullmatch(line)
-        if not match: raise Exception(f"Syntax error on line {i}: {line}")
-        pat, result = match.groups()
-        if pat.count('(') != pat.count(')') or result.count('(') != result.count(')'):
-            raise Exception(f"Unbalanced parentheses on line {i}: {line}")
-        pat = pat.strip()
-        result = result.strip()
-        pat = re.escape(pat)
-        for letter in string.ascii_uppercase:
-            pat = pat.replace(letter, f'(?P<{letter}>[^()]*)')
-            result = result.replace(letter, f'\\g<{letter}>')
         try:
-            rules.append((re.compile(pat), result))
+            line = line.strip()
+            if not line or line.startswith('#'): continue
+            if match := RULE_REGEX.fullmatch(line):
+                pat, result = match.groups()
+                if pat.count('(') != pat.count(')') or result.count('(') != result.count(')'):
+                    raise ParseError("Unbalanced parentheses")
+                if BAD_VAR in pat:
+                    raise ParseError(f"Used the forbidden variable name, {BAD_VAR}")
+                pat = pat.strip()
+                result = result.strip()
+                if show_debug == 'text':
+                    print(f"{pat} -> {result}")
+                pat = re.escape(pat)
+                for var in VARS:
+                    var_pat = var_pats.get(var, default_var_pat)
+                    pat = pat.replace(var, f'(?P<{var}>{var_pat})')
+                    result = result.replace(var, f'\\g<{var}>')
+                regex = re.compile(pat)
+                if show_debug == 'regex':
+                    print(f"{regex.pattern} -> {result}")
+                rules.append((regex, result))
+            elif match := VAR_DECL_REGEX.fullmatch(line):
+                var, pat = match.groups()
+                pat = pat.strip()
+                if show_debug:
+                    print(f"{var}: {pat}")
+                var_pats[var] = pat
+            else:
+                raise ParseError("line doesn't look like a variable declaration or a rule")
         except Exception as ex:
-            print(f"Error parsing line {i}: {line}")
-            raise
+            print(f"In {filename} on line {i}: {line}")
+            print(f"ERROR: {ex}")
+            sys.exit(1)
     return rules
 
 
@@ -47,34 +77,58 @@ def run(rules, state='main()', debug=False):
 
 def main():
     debug = False
-    parse_only = False
-    interative = False
+    show_debug = None
+    interactive = False
     initial_state = 'main()'
     args = iter(sys.argv[1:])
+    files = []
     for arg in args:
         if arg == '-d':
             debug = True
+        elif arg == '-p':
+            show_debug = 'text'
         elif arg == '-P':
-            parse_only = True
+            show_debug = 'regex'
         elif arg == '-s':
             initial_state = next(args)
-        else:
+        elif arg == '-i':
+            interactive = True
+        elif arg == '-':
+            files.append(('<stdin>', sys.stdin))
+        elif arg.startswith('-'):
             if arg not in ('-h', '--help'):
-                print(f"Unrecognized option: {arg}")
+                print(f"ERROR: Unrecognized option: {arg}")
+                print()
             print('\n'.join((
-                "Pass a program on stdin.",
+                "Usage: matchlang [OPTION|FILENAME ...]",
+                "Each file should contain a program, i.e. a set of rules.",
+                "See lib/* for examples.",
+                "The rules from all indicated files are read, and then repeatedly applied to",
+                "the initial state, which is a string defaulting to 'main()', or set with",
+                "the -s option.",
+                "",
                 "Options:",
-                " -P         Parse & print rules, then exit",
+                " -p         Parse & print rules, then exit",
+                " -P         Parse & print rules (as raw regexes), then exit",
                 " -s  STATE  Set initial state",
-                " -d         Debug mode (shows intermediate state changes)",
+                " -i         Interactive mode, i.e. REPL",
+                " -d         Debug mode (shows state changes when rules are applied)",
                 " -h|--help  Print this message, then exit",
             )))
             return
-    rules = parse(sys.stdin)
-    if parse_only:
-        for pat, result in rules:
-            print(f"{pat.pattern} -> {result}")
+        else:
+            files.append((arg, open(arg, 'r')))
+
+    rules = []
+    for filename, file in files:
+        rules += parse(file, filename, show_debug=show_debug)
+
+    if show_debug:
         return
+
+    if interactive:
+        raise Exception("REPL not implemented yet...")
+
     print(run(rules, initial_state, debug=debug))
 
 

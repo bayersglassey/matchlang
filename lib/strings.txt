@@ -1,0 +1,23 @@
+
+X: .*
+C: [a-z ]
+
+"X""Y" -> "XY"
+
+reverse("XC") -> "C"reverse("X")
+reverse("") -> ""
+
+
+double("XC") -> double("X")"CC"
+double("") -> ""
+
+
+# TODO: figure out how we're gonna do string equality...
+#("C" == "C") -> true
+("" == "") -> true
+("X" == "Y") -> false
+
+
+# TEST:
+strings_test() -> assert((double(reverse("hello world")) == "ddllrrooww  oolllleehh"))
+

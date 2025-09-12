@@ -1,0 +1,31 @@
+
+
+############################
+# binary addition
+
+(0bX0 + 0bY0) -> (0bX + 0bY)0
+(0bX0 + 0bY1) -> (0bX + 0bY)1
+(0bX1 + 0bY0) -> (0bX + 0bY)1
+
+# carry the 1
+(0bX1 + 0bY1) -> ((0bX + 0b1) + 0bY)0
+
+# make sure the algorithm terminates
+(0bX + 0b) -> 0bX
+(0b + 0bX) -> 0bX
+
+
+###############################
+# binary equality
+
+(0bX0 == 0bY0) -> (0bX == 0bY)
+(0bX1 == 0bY1) -> (0bX == 0bY)
+(0b == 0b) -> true
+(0bX == 0bY) -> false
+
+
+###############################
+# tests
+
+# 6 + 60 + 10 == 76
+binmath_test() -> assert((((0b110 + 0b111100) + 0b1010) == 0b1001100))

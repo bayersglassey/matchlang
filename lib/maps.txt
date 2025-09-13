@@ -1,0 +1,31 @@
+########################################
+# Simple key/value maps
+
+
+# Variables matching keys
+K: [a-z_]+
+
+# Variables matching values
+V: [a-z0-9]+
+W: [a-z0-9]+
+
+# Update existing key in a map
+set(K=V in map(XK=W,Y)) -> map(XK=V,Y)
+
+# Add a new key to a map
+set(K=V in map(X)) -> map(XK=V,)
+
+# Get a value from a map
+get(K from map(XK=VY)) -> V
+get(K from map(X)) -> null
+
+
+# Equality
+map(XK=V,Y) == map(RK=V,S) -> map(XY) == map(RS)
+map() == map() -> true
+map(X) == map(Y) -> false
+
+
+# Test:
+maps_test1() -> set(x=3 in set(y=2 in set(x=1 in map()))) == map(x=3,y=2,)
+maps_test2() -> map(x=1,y=2,) == map(y=2,x=1,)

@@ -11,12 +11,9 @@ double("XC") -> double("X")"CC"
 double("") -> ""
 
 
-# TODO: figure out how we're gonna do string equality...
-#("C" == "C") -> true
-("" == "") -> true
+("X" == "X") -> true
 ("X" == "Y") -> false
 
 
 # TEST:
 strings_test() -> assert((double(reverse("hello world")) == "ddllrrooww  oolllleehh"))
-

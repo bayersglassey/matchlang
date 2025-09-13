@@ -39,9 +39,15 @@ def parse(lines, filename, show_debug=None):
                 pat = re.escape(pat)
                 for var in VARS:
                     var_pat = var_pats.get(var, default_var_pat)
-                    pat = pat.replace(var, f'(?P<{var}>{var_pat})')
+                    var_marker = f'!{var}'
+                    pat = pat.replace(var, var_marker) # unique thing, not found in our replacement for initial match
+                    pat = pat.replace(var_marker, f'(?P<{var}>{var_pat})', 1) # initial match
+                    pat = pat.replace(var_marker, f'(?P={var})') # backreferences
                     result = result.replace(var, f'\\g<{var}>')
-                regex = re.compile(pat)
+                try:
+                    regex = re.compile(pat)
+                except Exception as ex:
+                    raise ParseError(f"Compiling regex from {pat}: {ex}")
                 if show_debug == 'regex':
                     print(f"{regex.pattern} -> {result}")
                 rules.append((regex, result))
